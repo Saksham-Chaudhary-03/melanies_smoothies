@@ -1,4 +1,5 @@
 # Import python packages
+import requests 
 import streamlit as st
 from snowflake.snowpark.functions import col
 
@@ -26,9 +27,13 @@ ingredients_list = st.multiselect(
 
 if ingredients_list:
     ingredients_string = ''
+    
 
     for fruit_chosen in ingredients_list:
         ingredients_string += fruit_chosen + ' '
+        st.subheader(fruit_chosen + 'Nutrition Information')
+        smoothiefroot_response = requests.get("https://my.smoothiefroot.com/api/fruit/" + fruit_chosen)  
+        sf_df = st.dataframe(data+smoothiefroot_response.json(), use_container_width = True)
 
     # Updated INSERT statement including name_on_order
     my_insert_stmt = """ insert into smoothies.public.orders(ingredients, name_on_order)
@@ -40,7 +45,3 @@ if ingredients_list:
         session.sql(my_insert_stmt).collect()
         st.success('Your Smoothie is ordered, ' + name_on_order + '!', icon="✅")
 
-import requests  
-smoothiefroot_response = requests.get("[https://my.smoothiefroot.com/api/fruit/watermelon](https://my.smoothiefroot.com/api/fruit/watermelon)")  
-#st.text(smoothiefroot_response)
-sf_df = st.dataframe(data+smoothiefroot_response.json(), use_container_width = True)
